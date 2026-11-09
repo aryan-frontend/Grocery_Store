@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #02B290;
+  --color-secondary: #353535;
+}
+
+::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #02B290;
+}
+
+::-webkit-scrollbar-track {
+  background: #fff;
+}
+
+html,
+body {
+  max-width: 100%;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.container {
+  width: 95%;
+  max-width: 100%;
+  margin: auto;
+}
+
+.swiper-button-next,
+.swiper-button-prev {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px !important;
+  height: 50px !important;
+  background: #fff !important;
+  border-radius: 50% !important;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+
+  .swiper-button-next,
+  .swiper-button-prev {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+
+  .swiper-button-next,
+  .swiper-button-prev {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .swiper-button-next::after,
+  .swiper-button-prev::after {
+    font-size: 14px !important;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+
+  .swiper-button-next,
+  .swiper-button-prev {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  .swiper-button-next::after,
+  .swiper-button-prev::after {
+    font-size: 12px !important;
+  }
+}
+
+.swiper-button-next svg,
+.swiper-button-prev svg {
+  color: #000 !important;
+  width: 15px !important;
+}
+
+.swiper-button-next:hover,
+.swiper-button-prev:hover {
+  @apply !bg-primary
+}
+
+.swiper-button-next:hover svg,
+.swiper-button-prev:hover svg {
+  color: #fff !important;
+}
+
+.MuiTabs-list button {
+  font-weight: 600 !important;
+}
+
+.MuiTabs-list .Mui-selected {
+  @apply !text-primary
+}
+
+.MuiTabs-indicator {
+  background-color: #02B290 !important;
+}
+
+.MuiTabScrollButton-root svg {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.btn-border-g {
+  border: 1px solid #02B290 !important;
+  font-weight: 600 !important;
+  color: #02B290 !important;
+}
+
+.btn-border-g:hover {
+  background: #02B290 !important;
+  color: #fff !important;
+}
+
+.btn-g {
+  border: 1px solid #02B290 !important;
+  font-weight: 600 !important;
+  color: #fff !important;
+  background: #02B290 !important;
+  padding: 8px 15px;
+}
+
+.btn-g:hover {
+  color: #fff !important;
+  background: #353535 !important;
+}
+
+hr {
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  background: #ccc !important;
+}
+
+.MuiFormGroup-root .MuiTypographyroot {
+  font-size: 14px !important;
+}
+
+.MuiFormGroup-root .Mui-checked .MuiSvgIcon-root {
+  fill: #02B290 !important;
+}
+
+.Mui-checked .MuiSvgIcon-root {
+  fill: #02B290 !important;
+}
+
+.MuiFormGroup-root .MuiFormControlLabel-root .Mui-checkbox-root {
+  padding: 5px !important;
+  padding-left: 10px !important;
+}
+
+.MuiCheckbox-root {
+  padding: 5px !important;
+  padding-left: 10px !important;
+}
+
+.ratingFilter .MuiCheckbox-root {
+  padding-left: 0px !important;
+}
+
+.ReactCollapse--collapse {
+  transition: height 300ms;
+}
+
+.range-slider {
+  height: 5px !important;
+}
+
+.range-slider .range-slider_thumb,
+.range-slider .range-slider_range {
+  @apply !bg-primary
+}
+
+.range-slider .range-slider_thumb {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.MuiList-root li {
+  font-size: 14px !important;
+}
+
+.MuiPaginationItem-circular.Mui-selected {
+  background-color: #02B290 !important;
+  color: #fff !important;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+#qtyDrop .MuiList-root {
+  max-height: 250px !important;
+  overflow-y: scroll !important;
+}
+
+#qtyDrop .MuiList-root::-webkit-scrollbar-thumb {
+  background: #ccc !important;
+}
+
+.react-international-phone-country-selector-button {
+  width: 60px !important;
+}
+
+.react-international-phone-input-container .react-international-phone-input {
+  width: 90% !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+}
+
+.react-international-phone-input-container .react-international-phone-input:focus {
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+}
+
+.react-international-phone-country-selector-dropdown {
+  z-index: 1000 !important;
+  border: 0px !important;
+  box-shadow: none !important;
+}
+
+.react-international-phone-country-selector-dropdown li {
+  padding: 7px 10px !important;
+}
+
+.myAcc .active::before {
+  content: '';
+  width: 3px;
+  height: 100%;
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  background: #02B290 !important;
+}
+
+.myAcc .active svg {
+  color: #02B290 !important;
+}
