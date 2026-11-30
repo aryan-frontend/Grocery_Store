@@ -30,7 +30,7 @@ const userSchema = mongoose.Schema({
         type: String,
         default: ''
     },
-    refreshToken: {
+    refresh_token: {
         type: String,
         default: ''
     },

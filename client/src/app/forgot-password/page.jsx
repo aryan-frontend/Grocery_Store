@@ -1,9 +1,58 @@
 "use client"
-import { Button, TextField } from '@mui/material'
+import { MyContext } from '@/context/ThemeProvider';
+import { Button, CircularProgress, TextField } from '@mui/material'
 import Link from 'next/link';
-import React from 'react'
+import { useRouter } from "next/navigation";
+import React, { useContext, useState } from 'react'
 import { GoArrowLeft } from 'react-icons/go';
+import Cookies from 'js-cookie';
+import { postData } from '@/utils/api';
+
 export default function ForgotPassword() {
+
+    const [isLoading, setIsLoading] = useState(false);
+    const [formFields, setFormFields] = useState({
+        email: "",
+    })
+
+    const context = useContext(MyContext);
+    const router = useRouter();
+
+    const onChangeInput = (e) => {
+        const { name, value } = e.target;
+        setFormFields(() => {
+            return {
+                ...formFields,
+                [name]: value
+            }
+        })
+    }
+
+    const validateValue = Object.values(formFields).every(el => el);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        console.log(formFields);
+        setIsLoading(true);
+
+        if (formFields.email === "") {
+            context?.alertBox("error", "Please enter your email address");
+            return false;
+        }
+
+        Cookies.set("actionType", "forgot-password");
+        Cookies.set("userEmail", formFields.email);
+
+        postData("/api/user/forgot-password", formFields).then((res) => {
+            if (res?.error !== true) {
+                setIsLoading(false);
+                router.push("/verify");
+            } else {
+                context?.alertBox("error", res?.message);
+                setIsLoading(false);
+            }
+        });
+    }
 
     return (
         <section className="py-10 w-full bg-gray-100 flex items-center justify-center relative overflow-hidden">
@@ -23,26 +72,31 @@ export default function ForgotPassword() {
                         One-Time Password (OTP) to reset your password.
                     </p>
 
+                    <form onSubmit={handleSubmit}>
+                        <div className="my-4 w-full">
+                            <TextField
+                                id="email"
+                                label="Email Id"
+                                variant="outlined"
+                                className="w-full"
+                                type="email"
+                                name='email'
+                                onChange={onChangeInput}
+                                disabled={isLoading === true ? true : false}
+                                value={formFields.email}
+                            />
+                        </div>
 
-                    <div className="my-4 w-full">
-                        <TextField
-                            id="email"
-                            label="Email Id"
-                            variant="outlined"
-                            className="w-full"
-                            type="email"
-                        />
-                    </div>
-
-                    <div className="my-4 w-full relative">
-                        <Link href={"/verify"}>
-
-                            <Button className="w-full btn-g !py-4 !text-[16px]">
-                                Submit
-                            </Button>
-
-                        </Link>
-                    </div>
+                        <div className="my-4 w-full relative">
+                                <Button
+                                    type="submit"
+                                    className="w-full btn-g !py-4 !text-[16px]"
+                                    disabled={!validateValue || isLoading}
+                                >
+                                    {isLoading ? <CircularProgress size={24} /> : "Submit"}
+                                </Button>
+                        </div>
+                    </form>
 
                     <div className="text-center flex">
                         <Link

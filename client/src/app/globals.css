@@ -264,3 +264,12 @@ input[type="number"] {
 .myAcc .active svg {
   color: #02B290 !important;
 }
+
+.MuiCircularProgress-root {
+    width: 30px !important;
+    height: 30px !important;
+}
+
+.MuiCircularProgress-root svg {
+    color: #fff !important;
+}

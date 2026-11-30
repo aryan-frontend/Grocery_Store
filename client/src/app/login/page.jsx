@@ -1,12 +1,89 @@
 "use client"
-import { Button, IconButton, TextField } from '@mui/material'
+import { MyContext } from '@/context/ThemeProvider';
+import { postData } from '@/utils/api';
+import { Button, CircularProgress, IconButton, TextField } from '@mui/material'
 import Link from 'next/link';
-import React, { useState } from 'react'
+import { useRouter } from "next/navigation";
+import React, { useContext, useEffect, useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
+import Cookies from 'js-cookie';
 
 export default function Login() {
     const [isShowPassword, setIsShowPassword] = useState(false);
+
+    const [isLoading, setIsLoading] = useState(false);
+    const [formFields, setFormFields] = useState({
+        email: "",
+        password: ""
+    })
+
+    const context = useContext(MyContext);
+    const router = useRouter();
+
+    useEffect(() => {
+        const token = Cookies.get("accessToken");
+        if (token !== undefined && token !== null && token !== "") {
+            router.push("/");
+        }
+        Cookies.remove("userEmail");
+        Cookies.remove("actionType");
+
+    }, [])
+
+    const onChangeInput = (e) => {
+        const { name, value } = e.target;
+        setFormFields(() => {
+            return {
+                ...formFields,
+                [name]: value
+            }
+        })
+    }
+
+    const validateValue = Object.values(formFields).every(el => el);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        console.log(formFields);
+        setIsLoading(true);
+
+        if (formFields.email === "") {
+            context?.alertBox("error", "Please enter your email address");
+            return false;
+        }
+
+        if (formFields.password === "") {
+            context?.alertBox("error", "Please enter your password");
+            return false;
+        }
+
+
+        postData("/api/user/login", formFields).then((res) => {
+            if (res?.error !== true) {
+                setIsLoading(false);
+
+                context?.alertBox("success", res?.message);
+                Cookies.set('accessToken', res?.data?.accessToken);
+                Cookies.set('refreshToken', res?.data?.refreshToken);
+                Cookies.set('userEmail', res?.data?.userEmail);
+                Cookies.set('userName', res?.data?.userName);
+                
+
+                setFormFields({
+                    email: "",
+                    password: ""
+                });
+
+                context.setIsLogin(true);
+                router.push("/");
+
+            } else {
+                context?.alertBox("error", res?.message);
+                setIsLoading(false);
+            }
+        })
+    }
 
     return (
         <section className="py-8 sm:py-10 md:py-14 w-full min-h-[calc(100vh-100px)] bg-gray-100 flex items-center justify-center relative overflow-hidden">
@@ -18,80 +95,96 @@ export default function Login() {
                     <h1 className="text-center text-lg sm:text-xl font-semibold text-gray-800 mb-6">
                         Login to your account
                     </h1>
-                    <div className="my-4 w-full">
-                        <TextField
-                            id="email"
-                            label="Email"
-                            variant="outlined"
-                            className="w-full"
-                            type="email"
-                            size="medium"
-                        />
-                    </div>
-                    <div className="my-4 w-full relative">
-                        <TextField
-                            id="passwordField"
-                            label="Password"
-                            variant="outlined"
-                            className="w-full"
-                            type={isShowPassword ? 'text' : 'password'}
-                        />
 
-                        <IconButton
-                            aria-label="toggle password visibility"
-                            size="large"
-                            className="!absolute top-[5px] right-[5px] z-50"
-                            onClick={() => setIsShowPassword(!isShowPassword)}
-                        >
-                            {isShowPassword
-                                ? <FaEyeSlash size={20} />
-                                : <FaEye size={20} />
-                            }
-                        </IconButton>
-                    </div>
+                    <form onSubmit={handleSubmit}>
+                        <div className="my-4 w-full">
+                            <TextField
+                                id="email"
+                                label="Email"
+                                variant="outlined"
+                                className="w-full"
+                                type="email"
+                                size="medium"
+                                name='email'
+                                onChange={onChangeInput}
+                                disabled={isLoading === true ? true : false}
+                                value={formFields.email}
+                            />
+                        </div>
+                        <div className="my-4 w-full relative">
+                            <TextField
+                                id="passwordField"
+                                label="Password"
+                                variant="outlined"
+                                className="w-full"
+                                type={isShowPassword ? 'text' : 'password'}
+                                name='password'
+                                onChange={onChangeInput}
+                                disabled={isLoading === true ? true : false}
+                                value={formFields.password}
+                            />
 
-                    <div className="py-1">
-                        <Link
-                            href="/forgot-password"
-                            className="text-sm sm:text-base font-medium text-gray-700 hover:text-primary"
-                        >
-                            Forgot Password?
-                        </Link>
-                    </div>
-
-                    <div className="my-4 w-full">
-                        <Button className="w-full btn-g !py-3 sm:!py-4 !text-sm sm:!text-base">
-                            LOGIN
-                        </Button>
-                    </div>
-
-                    <div className="text-center text-sm sm:text-[15px] text-gray-600 mb-4">
-                        <span>
-                            Not Registered?{" "}
-                            <Link
-                                href="/register"
-                                className="text-primary hover:text-secondary font-semibold"
+                            <IconButton
+                                aria-label="toggle password visibility"
+                                size="large"
+                                className="!absolute top-[5px] right-[5px] z-50"
+                                onClick={() => setIsShowPassword(!isShowPassword)}
                             >
-                                Sign Up
+                                {isShowPassword
+                                    ? <FaEyeSlash size={20} />
+                                    : <FaEye size={20} />
+                                }
+                            </IconButton>
+                        </div>
+
+                        <div className="py-1">
+                            <Link
+                                href="/forgot-password"
+                                className="text-sm sm:text-base font-medium text-gray-700 hover:text-primary"
+                            >
+                                Forgot Password?
                             </Link>
-                        </span>
-                    </div>
+                        </div>
 
-                    <div className="text-center text-sm sm:text-[15px] text-gray-600 mb-3">
-                        Or continue with social account
-                    </div>
+                        <div className="my-4 w-full">
+                            <Button
+                                type='submit'
+                                className='w-full btn-g !py-4 !text-[16px]'
+                                disabled={!validateValue}
+                            >
+                                {
+                                    isLoading === true ? <CircularProgress /> : 'Login'
+                                }
+                            </Button>
+                        </div>
 
-                    <Button
-                        loading={false}
-                        loadingPosition="end"
-                        startIcon={<FcGoogle />}
-                        variant="outlined"
-                        size="large"
-                        className="w-full !bg-gray-200 !text-gray-800 !font-semibold !py-2.5 sm:!py-3 !text-sm sm:!text-base !border !border-[rgba(0,0,0,0.1)]"
-                    >
-                        Login with Google
-                    </Button>
+                        <div className="text-center text-sm sm:text-[15px] text-gray-600 mb-4">
+                            <span>
+                                Not Registered?{" "}
+                                <Link
+                                    href="/register"
+                                    className="text-primary hover:text-secondary font-semibold"
+                                >
+                                    Sign Up
+                                </Link>
+                            </span>
+                        </div>
 
+                        <div className="text-center text-sm sm:text-[15px] text-gray-600 mb-3">
+                            Or continue with social account
+                        </div>
+
+                        <Button
+                            loading={false}
+                            loadingPosition="end"
+                            startIcon={<FcGoogle />}
+                            variant="outlined"
+                            size="large"
+                            className="w-full !bg-gray-200 !text-gray-800 !font-semibold !py-2.5 sm:!py-3 !text-sm sm:!text-base !border !border-[rgba(0,0,0,0.1)]"
+                        >
+                            Login with Google
+                        </Button>
+                    </form>
                 </div>
             </div>
 
