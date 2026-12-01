@@ -10,6 +10,10 @@ const transporter = nodemailer.createTransport({
         user: process.env.EMAIL, // your SMTP username
         pass: process.env.EMAIL_PASS, // your SMTP password
     },
+
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
 });
 
 // Function to send email

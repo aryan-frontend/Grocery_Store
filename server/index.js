@@ -9,9 +9,13 @@ import userRouter from "./routes/user.route.js";
 dotenv.config()
 const app = express();
 
-app.use(cors());
-app.options("/{*path}", cors());
+const corsOptions = {
+    origin: "https://grocery-client-ten.vercel.app",
+    credentials: true,
+};
 
+app.use(cors(corsOptions));
+app.options("/{*path}", cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 
