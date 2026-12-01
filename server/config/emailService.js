@@ -1,37 +1,32 @@
-import http from 'http';
-import nodemailer from 'nodemailer';
+import { Resend } from "resend";
 
-// Configure the SMTP transporter
-const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com', // e.g., 'smtp.gmail.com' for Gmail
-    port: 465, // or 465 for secure
-    secure: true, // true for port 465, false for other ports
-    auth: {
-        user: process.env.EMAIL, // your SMTP username
-        pass: process.env.EMAIL_PASS, // your SMTP password
-    },
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-});
-
-// Function to send email
 async function sendEmail(to, subject, text, html) {
     try {
-        const info = await transporter.sendMail({
-            from: process.env.EMAIL, // sender address
-            to, // list of receivers
-            subject, // Subject line
-            text, // plain text body
-            html, // html body
+        const { data, error } = await resend.emails.send({
+            from: process.env.EMAIL_FROM,
+            to: [to],
+            subject,
+            text: text || "",
+            html,
         });
 
-        return { success: true, messageId: info.messageId };
+        if (error) {
+            console.error("Resend API error:", error);
+            throw new Error(error.message);
+        }
+
+        console.log("Email successfully sent:", data?.id);
+
+        return {
+            success: true,
+            messageId: data?.id,
+        };
 
     } catch (error) {
-        console.error('Error sending email:', error);
-        return { success: false, error: error.message };
+        console.error("Email sending failed:", error.message);
+        throw error;
     }
 }
 

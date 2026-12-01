@@ -18,12 +18,7 @@
 
 import { sendEmail } from "./emailService.js";
 
-const sendEmailFun = async ({
-    sendTo,
-    subject,
-    text,
-    html
-}) => {
+const sendEmailFun = async ({ sendTo, subject, text, html }) => {
     return await sendEmail(sendTo, subject, text, html);
 };
 
