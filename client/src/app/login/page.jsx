@@ -8,10 +8,14 @@ import React, { useContext, useEffect, useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import Cookies from 'js-cookie';
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { firebaseApp } from "@/firebase";
+
+const auth = getAuth(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
 
 export default function Login() {
     const [isShowPassword, setIsShowPassword] = useState(false);
-
     const [isLoading, setIsLoading] = useState(false);
     const [formFields, setFormFields] = useState({
         email: "",
@@ -68,7 +72,7 @@ export default function Login() {
                 Cookies.set('refreshToken', res?.data?.refreshToken);
                 Cookies.set('userEmail', res?.data?.userEmail);
                 Cookies.set('userName', res?.data?.userName);
-                
+
 
                 setFormFields({
                     email: "",
@@ -83,6 +87,64 @@ export default function Login() {
                 setIsLoading(false);
             }
         })
+
+
+    }
+
+    const signInWithGoogle = async () => {
+        signInWithPopup(auth, googleProvider)
+            .then((result) => {
+
+                const credential = GoogleAuthProvider.credentialFromResult(result);
+                const token = credential.accessToken;
+                const user = result.user;
+
+                const fields = {
+                    name: user?.providerData[0]?.displayName,
+                    email: user?.providerData[0]?.email,
+                    password: null,
+                    avatar: user?.providerData[0]?.photoURL,
+                    mobile: user?.providerData[0]?.phoneNumber,
+                    verify_Email: true,
+                    signInWithGoogle: true
+                };
+
+                postData("/api/user/authWithGoogle", fields).then((res) => {
+                    if (res?.error !== true) {
+                        setIsLoading(false);
+
+                        context?.alertBox("success", res?.message);
+                        Cookies.set('accessToken', res?.data?.accessToken);
+                        Cookies.set('refreshToken', res?.data?.refreshToken);
+                        Cookies.set('userEmail', res?.data?.userEmail);
+                        Cookies.set('userName', res?.data?.userName);
+
+
+                        setFormFields({
+                            email: "",
+                            password: ""
+                        });
+
+                        context.setIsLogin(true);
+                        router.push("/");
+
+                    } else {
+                        context?.alertBox("error", res?.message);
+                        setIsLoading(false);
+                    }
+                })
+
+            })
+            .catch((error) => {
+
+                const errorCode = error.code;
+                const errorMessage = error.message;
+                const email = error.customData?.email;
+                const credential = GoogleAuthProvider.credentialFromError(error);
+                console.log(errorCode);
+                console.log(errorMessage);
+                console.log(email);
+            });
     }
 
     return (
@@ -175,6 +237,7 @@ export default function Login() {
                         </div>
 
                         <Button
+                            onClick={signInWithGoogle}
                             loading={false}
                             loadingPosition="end"
                             startIcon={<FcGoogle />}
@@ -182,7 +245,7 @@ export default function Login() {
                             size="large"
                             className="w-full !bg-gray-200 !text-gray-800 !font-semibold !py-2.5 sm:!py-3 !text-sm sm:!text-base !border !border-[rgba(0,0,0,0.1)]"
                         >
-                            Login with Google
+                            Sign in with Google
                         </Button>
                     </form>
                 </div>
