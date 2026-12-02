@@ -91,7 +91,7 @@ export default function Login() {
 
     }
 
-    const signInWithGoogle = async () => {
+    const signInWithGoogle = () => {
         signInWithPopup(auth, googleProvider)
             .then((result) => {
 
