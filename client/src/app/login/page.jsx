@@ -10,6 +10,7 @@ import { FcGoogle } from 'react-icons/fc';
 import Cookies from 'js-cookie';
 import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { firebaseApp } from "@/firebase";
+import toast from 'react-hot-toast';
 
 const auth = getAuth(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
