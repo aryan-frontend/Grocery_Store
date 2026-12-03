@@ -91,61 +91,88 @@ export default function Login() {
 
     }
 
-    const signInWithGoogle = () => {
-        signInWithPopup(auth, googleProvider)
-            .then((result) => {
+    // const signInWithGoogle = () => {
+    //     signInWithPopup(auth, googleProvider)
+    //         .then((result) => {
 
-                const credential = GoogleAuthProvider.credentialFromResult(result);
-                const token = credential.accessToken;
-                const user = result.user;
+    //             const credential = GoogleAuthProvider.credentialFromResult(result);
+    //             const token = credential.accessToken;
+    //             const user = result.user;
 
-                const fields = {
-                    name: user?.providerData[0]?.displayName,
-                    email: user?.providerData[0]?.email,
-                    password: null,
-                    avatar: user?.providerData[0]?.photoURL,
-                    mobile: user?.providerData[0]?.phoneNumber,
-                    verify_Email: true,
-                    signInWithGoogle: true
-                };
+    //             const fields = {
+    //                 name: user?.providerData[0]?.displayName,
+    //                 email: user?.providerData[0]?.email,
+    //                 password: null,
+    //                 avatar: user?.providerData[0]?.photoURL,
+    //                 mobile: user?.providerData[0]?.phoneNumber,
+    //                 verify_Email: true,
+    //                 signInWithGoogle: true
+    //             };
 
-                postData("/api/user/authWithGoogle", fields).then((res) => {
-                    if (res?.error !== true) {
-                        setIsLoading(false);
+    //             postData("/api/user/authWithGoogle", fields).then((res) => {
+    //                 if (res?.error !== true) {
+    //                     setIsLoading(false);
 
-                        context?.alertBox("success", res?.message);
-                        Cookies.set('accessToken', res?.data?.accessToken);
-                        Cookies.set('refreshToken', res?.data?.refreshToken);
-                        Cookies.set('userEmail', res?.data?.userEmail);
-                        Cookies.set('userName', res?.data?.userName);
+    //                     context?.alertBox("success", res?.message);
+    //                     Cookies.set('accessToken', res?.data?.accessToken);
+    //                     Cookies.set('refreshToken', res?.data?.refreshToken);
+    //                     Cookies.set('userEmail', res?.data?.userEmail);
+    //                     Cookies.set('userName', res?.data?.userName);
 
 
-                        setFormFields({
-                            email: "",
-                            password: ""
-                        });
+    //                     setFormFields({
+    //                         email: "",
+    //                         password: ""
+    //                     });
 
-                        context.setIsLogin(true);
-                        router.push("/");
+    //                     context.setIsLogin(true);
+    //                     router.push("/");
 
-                    } else {
-                        context?.alertBox("error", res?.message);
-                        setIsLoading(false);
-                    }
-                })
+    //                 } else {
+    //                     context?.alertBox("error", res?.message);
+    //                     setIsLoading(false);
+    //                 }
+    //             })
 
-            })
-            .catch((error) => {
+    //         })
+    //         .catch((error) => {
 
-                const errorCode = error.code;
-                const errorMessage = error.message;
-                const email = error.customData?.email;
-                const credential = GoogleAuthProvider.credentialFromError(error);
-                console.log(errorCode);
-                console.log(errorMessage);
-                console.log(email);
-            });
-    }
+    //             const errorCode = error.code;
+    //             const errorMessage = error.message;
+    //             const email = error.customData?.email;
+    //             const credential = GoogleAuthProvider.credentialFromError(error);
+    //             console.log(errorCode);
+    //             console.log(errorMessage);
+    //             console.log(email);
+    //         });
+    // }
+
+    const signInWithGoogle = async () => {
+        try {
+            const result = await signInWithPopup(auth, googleProvider);
+
+            const user = result.user;
+
+            const fields = {
+                name: user.displayName,
+                email: user.email,
+                avatar: user.photoURL,
+                mobile: user.phoneNumber || ""
+            };
+
+            console.log("Google User Details:", fields);
+
+            const response = await postData(
+                "/api/user/authWithGoogle",
+                fields
+            );
+
+            console.log("Backend Response:", response);
+
+        } catch (error) {
+            console.log("Google Login Error:", error);
+        }
+    };
 
     return (
         <section className="py-8 sm:py-10 md:py-14 w-full min-h-[calc(100vh-100px)] bg-gray-100 flex items-center justify-center relative overflow-hidden">
