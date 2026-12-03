@@ -12,7 +12,10 @@ const userSchema = mongoose.Schema({
     },
     password: {
         type: String,
-        required: [true, "Provide Password"]
+        required: function () {
+            return !this.signUpWithGoogle;
+        },
+        default: null
     },
     avatar: {
         type: String,
