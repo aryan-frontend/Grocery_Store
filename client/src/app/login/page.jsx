@@ -149,6 +149,8 @@ export default function Login() {
 
     const signInWithGoogle = async () => {
         try {
+            setIsLoading(true);
+
             const result = await signInWithPopup(auth, googleProvider);
 
             const user = result.user;
@@ -160,17 +162,31 @@ export default function Login() {
                 mobile: user.phoneNumber || ""
             };
 
-            console.log("Google User Details:", fields);
-
-            const response = await postData(
+            const res = await postData(
                 "/api/user/authWithGoogle",
                 fields
             );
 
-            console.log("Backend Response:", response);
+            console.log("Backend Response:", res);
+
+            if (res?.success) {
+
+                // Save tokens if your application uses client-side cookies
+                Cookies.set("accessToken", res.data.accessToken);
+                Cookies.set("refreshToken", res.data.refreshToken);
+
+                toast.success("Login successfully!");
+
+                router.push("/");
+            } else {
+                toast.error(res?.message || "Google login failed");
+            }
 
         } catch (error) {
-            console.log("Google Login Error:", error);
+            console.error("Google Login Error:", error);
+            toast.error("Something went wrong");
+        } finally {
+            setIsLoading(false);
         }
     };
 
