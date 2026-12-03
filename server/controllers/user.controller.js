@@ -524,7 +524,7 @@ export async function authWithGoogle(request, response) {
             const accessToken = await generateAccessToken(existUser?._id);
             const refreshToken = await generateRefreshToken(existUser?._id);
 
-            await UserModel.findByIdAndUpdate(user?._id, {
+            await UserModel.findByIdAndUpdate(existUser?._id, {
                 last_login_date: new Date()
             });
 
