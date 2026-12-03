@@ -176,6 +176,8 @@ export default function Login() {
                 Cookies.set("accessToken", res.data.accessToken);
                 Cookies.set("refreshToken", res.data.refreshToken);
 
+                context?.setIsLogin(true);
+
                 toast.success("Login successfully!");
 
                 router.push("/");
