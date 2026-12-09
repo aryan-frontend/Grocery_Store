@@ -14,7 +14,7 @@ const app = express();
 const allowedOrigins = [
     "http://localhost:3000",
     "https://grocery-client-ten.vercel.app",
-    "https://grocery-admin-wine.vercel.app/"
+    "https://grocery-admin-wine.vercel.app"
 ];
 
 const corsOptions = {
