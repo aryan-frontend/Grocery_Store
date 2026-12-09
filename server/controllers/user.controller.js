@@ -45,7 +45,9 @@ export async function registerUserController(request, response) {
             password: hashPassword,
             name: name,
             otp: verifyCode,
-            otpExpires: Date.now() + 600000
+            role: "USER",
+            otpExpires: Date.now() + 600000,
+            signUpWithGoogle: false
         });
 
         await user.save();
@@ -471,95 +473,6 @@ export async function resendOtpController(request, response) {
 }
 
 // Sign in with google
-// export async function authWithGoogle(request, response) {
-
-//     const { name, email, avatar, mobile} = request.body;
-
-//     try {
-//         const existUser = await UserModel.findOne({ email: email });
-
-//         if (!existUser) {
-
-//             const user = await UserModel.create({
-//                 name: name,
-//                 mobile: mobile,
-//                 email: email,
-//                 password: "null",
-//                 avatar: avatar,
-//                 verify_Email: true,
-//                 signUpWithGoogle: true
-//             });
-
-//             await user.save();
-
-//             const accessToken = await generateAccessToken(user?._id);
-//             const refreshToken = await generateRefreshToken(user?._id);
-
-//             await UserModel.findByIdAndUpdate(user?._id, {
-//                 last_login_date: new Date()
-//             });
-
-//             const cookiesOption = {
-//                 httpOnly: true,
-//                 secure: true,
-//                 sameSite: "none"
-//             };
-
-//             response.cookie("accessToken", accessToken, cookiesOption);
-//             response.cookie("refreshToken", refreshToken,cookiesOption);
-
-//             return response.json({
-//                 message: "Login successfully",
-//                 error: false,
-//                 success: true,
-//                 data: {
-//                     accessToken,
-//                     refreshToken,
-//                     userEmail: user?.email,
-//                     userName: user?.name
-//                 }
-//             });
-
-//         } else {
-//             const accessToken = await generateAccessToken(existUser?._id);
-//             const refreshToken = await generateRefreshToken(existUser?._id);
-
-//             await UserModel.findByIdAndUpdate(existUser?._id, {
-//                 last_login_date: new Date()
-//             });
-
-//             const cookiesOption = {
-//                 httpOnly: true,
-//                 secure: true,
-//                 sameSite: "none"
-//             };
-
-//             response.cookie("accessToken",accessToken,cookiesOption);
-//             response.cookie("refreshToken", refreshToken,cookiesOption);
-
-//             return response.json({
-//                 message: "Login successfully",
-//                 error: false,
-//                 success: true,
-//                 data: {
-//                     accessToken,
-//                     refreshToken,
-//                     userEmail: existUser?.email,
-//                     userName: existUser?.name
-//                 }
-//             });
-//         }
-//     } catch (error) {
-
-//         return response.status(500).json({
-//             message: error.message || error,
-//             error: true,
-//             success: false
-//         });
-//     }
-// }
-
-
 export async function authWithGoogle(request, response) {
     try {
         const { name, email, avatar, mobile } = request.body;
