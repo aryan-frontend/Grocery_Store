@@ -1,7 +1,7 @@
 "use client"
 import { Button } from '@mui/material';
 import Link from 'next/link';
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useContext, useState } from 'react'
 import { IoBagCheckOutline, IoLogOutOutline } from 'react-icons/io5';
 import { LiaAngleDownSolid, LiaImageSolid } from 'react-icons/lia';
 import { MdOutlineCategory } from 'react-icons/md';
@@ -9,9 +9,15 @@ import { PiImagesSquare } from 'react-icons/pi';
 import { RxDashboard } from "react-icons/rx";
 import { TbBrandProducthunt, TbUsers } from 'react-icons/tb';
 import { Collapse } from 'react-collapse';
+import { fetchDataFromApi } from '@/utils/api';
+import Cookies from 'js-cookie';
+import { MyContext } from '@/context/ThemeProvider';
+import { useRouter } from 'next/navigation';
 
 export const Sidebar = () => {
   const [isOpenTab, setIsOpenTab] = useState(null);
+  const context = useContext(MyContext);
+  const router = useRouter();
   const sidebarTabs = [
     {
       name: "Dashboard",
@@ -94,6 +100,28 @@ export const Sidebar = () => {
       href: null,
     },
   ];
+
+  const logout = () => {
+
+    fetchDataFromApi(
+      `/api/admin/logout?token=${Cookies.get('accessToken')}`,
+      { withCredentials: true }
+    ).then((res) => {
+      if (res?.error === false) {
+        context.setIsLogin(false);
+        context.setUser({
+          name: "",
+          email: "",
+        });
+        Cookies.remove("accessToken");
+        Cookies.remove("refreshToken");
+        Cookies.remove("userName");
+        Cookies.remove("userEmail");
+        router.replace("/login");
+      }
+    })
+
+  }
   return (
     <aside className="w-full h-screen bg-white sticky top-0 z-50">
       <div className="p-4">
@@ -107,8 +135,8 @@ export const Sidebar = () => {
         {sidebarTabs &&
           sidebarTabs?.map((item, index) => {
             return (
-               <Fragment key={index}>
-                {
+              <Fragment key={index}>
+                {/* {
                   item?.href !== null ? (
                     <Link href={item?.href} key={index}>
                       <Button
@@ -136,7 +164,41 @@ export const Sidebar = () => {
                       )}
                     </Button>
                   )
-                }
+                } */}
+
+                {item.name === "Logout" ? (
+                  <Button
+                    onClick={logout}
+                    className="w-full text-left! justify-start! capitalize! text-gray-800! text-[16px]! hover:bg-gray-200! px-4! py-[8px]! gap-3 group"
+                  >
+                    {item.icon}
+                    {item.name}
+                  </Button>
+                ) : item.href !== null ? (
+                  <Link href={item.href}>
+                    <Button className="w-full text-left! justify-start! capitalize! text-gray-800! text-[16px]! hover:bg-gray-200! px-4! py-[8px]! gap-3 group">
+                      {item.icon}
+                      {item.name}
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button
+                    onClick={() =>
+                      setIsOpenTab(isOpenTab === index ? null : index)
+                    }
+                    className="w-full text-left! justify-start! capitalize! text-gray-800! text-[16px]! hover:bg-gray-200! px-4! py-[8px]! gap-3 group"
+                  >
+                    {item.icon}
+                    {item.name}
+                    {item.children && (
+                      <LiaAngleDownSolid
+                        size={15}
+                        className={`ml-auto transition-all ${isOpenTab === index ? 'rotate-180' : ''
+                          }`}
+                      />
+                    )}
+                  </Button>
+                )}
 
                 {
                   item?.children && (
